@@ -1,0 +1,32 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ticket_booking
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update            # dev only. use migrations in prod.
+    properties:
+      hibernate:
+        format_sql: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+app:
+  kafka:
+    booking-events-topic: booking.events
+
+holds:
+  cleanup:
+    ms: 5000
+
+event:
+  default-buckets: 16
+  max-probe-buckets: 8
+

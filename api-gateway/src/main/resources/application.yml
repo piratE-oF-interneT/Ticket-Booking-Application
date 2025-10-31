@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # global CORS for all routes
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "*"
+                allowedMethods: "*"
+                allowedHeaders: "*"
+                allowCredentials: false
+
+          default-filters:
+            - RemoveRequestHeader=Server
+            - AddRequestHeader=X-Gateway, api-gateway
+
+          routes:
+            - id: EventService
+              uri: lb://EventService
+              predicates:
+                - Path=/api/events/**
+
+            - id: BookingService
+              uri: lb://BookingService
+              predicates:
+                - Path=/api/bookings/**
+              filters:
+                - name: AddRequestHeader
+                  args:
+                    name: X-Idempotency-Required
+                    value: "true"
+
+            - id: WalletService
+              uri: lb://WalletService
+              predicates:
+                - Path=/api/wallets/**
+
+            - id: UserService
+              uri: lb://user-service
+              predicates:
+                - Path=/api/users/**
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+    registerWithEureka: false
+    fetchRegistry: true
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

@@ -1,0 +1,12 @@
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  bootstrap:
+    user:
+      email: admin@example.com
+      password: ChangeMe123!
+      name: Admin
+      role: ROLE_ADMIN
+
